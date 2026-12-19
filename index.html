@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Roblox Social Monitor — Global &amp; Regional</title>
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">R</div>
+        <div>
+          <h1>Roblox Monitor</h1>
+          <span class="brand-sub">Global &amp; Regional Hub</span>
+        </div>
+      </div>
+
+      <div class="sidebar-section">
+        <p class="section-label">Filter Region</p>
+        <nav id="region-filters" class="nav-list"></nav>
+      </div>
+
+      <div class="sidebar-section">
+        <p class="section-label">Pengaturan</p>
+        <button id="btn-rss-modal" class="sidebar-btn">⚡ Tambah Feed RSS</button>
+        <button id="btn-add-account" class="sidebar-btn">＋ Tambah Akun Manual</button>
+        <button id="btn-export-json" class="sidebar-btn">⬇ Export Daftar Akun</button>
+      </div>
+
+      <div class="sidebar-footer">
+        <div class="status-dot"></div>
+        <span id="last-checked">Siap memantau</span>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <header class="topbar">
+        <div>
+          <h2 id="page-title">Semua Region &amp; Platform</h2>
+          <p class="subtitle">Pantau kanal resmi Roblox di X, YouTube, Instagram, TikTok, LinkedIn, serta regional lain dalam satu dasbor.</p>
+        </div>
+        <div class="topbar-actions">
+          <div class="search-box">
+            <span class="search-icon">🔍</span>
+            <input type="text" id="search-input" placeholder="Cari akun, handle, atau region..." />
+          </div>
+          <button id="btn-refresh" class="btn-primary">↻ Muat Ulang Feed</button>
+        </div>
+      </header>
+
+      <!-- Platform Filter Chips -->
+      <div class="toolbar">
+        <div id="platform-filters" class="chip-group"></div>
+        <label class="toggle-fav">
+          <input type="checkbox" id="only-favorites" />
+          <span>Hanya Favorit ★</span>
+        </label>
+      </div>
+
+      <!-- Live RSS Feed Panel -->
+      <section class="panel" id="rss-panel">
+        <div class="panel-header">
+          <h3>📡 Feed Postingan Terbaru (RSS / API)</h3>
+          <span class="badge" id="rss-status-badge">Mode Direktori + Live RSS Opsional</span>
+        </div>
+        <div id="rss-feed-list" class="feed-list">
+          <div class="empty-feed">
+            <p>Karena batasan keamanan browser (CORS) pada X/Instagram/TikTok, gunakan tombol <strong>“⚡ Tambah Feed RSS”</strong> untuk menyambungkan URL RSS (misalnya YouTube RSS / RSSHub / rss2json) agar postingan muncul langsung di sini, atau klik kartu akun di bawah untuk membuka postingan terbaru.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Accounts Grid -->
+      <section class="panel">
+        <div class="panel-header">
+          <h3>🌍 Direktori Kanal Resmi &amp; Region (<span id="account-count">0</span>)</h3>
+        </div>
+        <div id="accounts-grid" class="accounts-grid"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Modal: Add RSS Feed -->
+  <div class="modal-backdrop" id="rss-modal" hidden>
+    <div class="modal">
+      <div class="modal-header">
+        <h3>Sambungkan Feed RSS / RSS-to-JSON</h3>
+        <button class="modal-close" data-close="rss-modal">✕</button>
+      </div>
+      <form id="rss-form" class="modal-body">
+        <label>
+          Nama Sumber Feed
+          <input type="text" id="rss-name" placeholder="Contoh: Roblox YouTube Official" required />
+        </label>
+        <label>
+          URL RSS (XML)
+          <input type="url" id="rss-url" placeholder="https://www.youtube.com/feeds/videos.xml?user=roblox" required />
+        </label>
+        <p class="hint">Tips: Aplikasi ini otomatis memakai endpoint <code>api.rss2json.com</code> untuk membaca feed XML langsung dari browser tanpa perlu server sendiri.</p>
+        <div class="modal-actions">
+          <button type="button" class="btn-secondary" data-close="rss-modal">Batal</button>
+          <button type="submit" class="btn-primary">Simpan &amp; Ambil Feed</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Add Account -->
+  <div class="modal-backdrop" id="account-modal" hidden>
+    <div class="modal">
+      <div class="modal-header">
+        <h3>Tambah Akun Roblox / Region Baru</h3>
+        <button class="modal-close" data-close="account-modal">✕</button>
+      </div>
+      <form id="account-form" class="modal-body">
+        <label>
+          Nama Akun
+          <input type="text" id="acc-name" placeholder="Contoh: Roblox ID Community" required />
+        </label>
+        <label>
+          Handle
+          <input type="text" id="acc-handle" placeholder="@..." required />
+        </label>
+        <div class="form-row">
+          <label>
+            Region
+            <select id="acc-region">
+              <option value="global">Global</option>
+              <option value="id">Indonesia</option>
+              <option value="jp">Jepang</option>
+              <option value="kr">Korea Selatan</option>
+              <option value="br">Brasil</option>
+              <option value="latam">LATAM / Spanyol</option>
+              <option value="eu">Eropa / UK</option>
+            </select>
+          </label>
+          <label>
+            Platform
+            <select id="acc-platform">
+              <option value="x">X (Twitter)</option>
+              <option value="youtube">YouTube</option>
+              <option value="instagram">Instagram</option>
+              <option value="tiktok">TikTok</option>
+              <option value="linkedin">LinkedIn</option>
+              <option value="news">Newsroom / Web</option>
+            </select>
+          </label>
+        </div>
+        <label>
+          URL Profil / Link Pencarian
+          <input type="url" id="acc-url" placeholder="https://..." required />
+        </label>
+        <label>
+          Deskripsi Singkat
+          <textarea id="acc-desc" rows="2" placeholder="Catatan tentang akun ini..."></textarea>
+        </label>
+        <div class="modal-actions">
+          <button type="button" class="btn-secondary" data-close="account-modal">Batal</button>
+          <button type="submit" class="btn-primary">Tambahkan Akun</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
